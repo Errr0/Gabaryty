@@ -1,0 +1,112 @@
+'use strict';
+const $=id=>document.getElementById(id);
+const {sizeValue,keyOf}=ApiloRules;
+let rules=[], editing=null, page=0;
+const perPage=60;
+function status(msg){$('status').textContent=msg;}
+const storage=async patch=>chrome.storage.local.set(patch);
+function reset(){
+  editing=null;$('rule').reset();$('save').textContent='Dodaj';$('cancel').hidden=true;
+}
+function render(){
+  const target=$('rows');
+  target.replaceChildren();
+  const filter=$('filter').value.trim().toLocaleLowerCase('pl');
+  const filtered=rules.filter(r=>(!$('pending').checked||!r.size)
+    && (r.key+' '+(r.name||'')).toLocaleLowerCase('pl').includes(filter));
+  const pages=Math.max(1,Math.ceil(filtered.length/perPage));
+  page=Math.min(page,pages-1);
+  $('count').textContent=filtered.length+' z '+rules.length+' pozycji · strona '+(page+1)+' z '+pages;
+  $('prev').disabled=page===0;
+  $('next').disabled=page+1>=pages;
+  for(const entry of filtered.slice(page*perPage,(page+1)*perPage)){
+    const {type,key,qty,size,name,hint}=entry;
+    const tr=target.insertRow();
+    tr.insertCell().textContent=type;
+    const item=tr.insertCell();item.textContent=key;
+    for(const text of [name&&name!==key?name:'',hint]){
+      if(text){const label=document.createElement('small');label.textContent=text;item.append(label);}
+    }
+    tr.insertCell().textContent=qty;
+    tr.insertCell().textContent=size||'Do uzupełnienia';
+    const actions=tr.insertCell();
+    const id=keyOf(type,key,qty);
+    const edit=document.createElement('button');edit.textContent='Edytuj';
+    edit.onclick=()=>{editing=id;$('type').value=type;$('key').value=key;$('qty').value=qty;$('size').value=size;$('save').textContent='Zapisz';$('cancel').hidden=false;$('key').focus();};
+    const del=document.createElement('button');del.textContent='Usuń';
+    del.onclick=async()=>{if(!confirm('Usunąć regułę dla '+key+'?'))return;
+      await storage({rules:rules.filter(r=>keyOf(r.type,r.key,r.qty)!==id)});if(editing===id)reset();status('Usunięto regułę.');};
+    actions.append(edit,del);
+  }
+  if(!target.rows.length){const td=target.insertRow().insertCell();td.colSpan=5;td.textContent='Brak pasujących reguł.';}
+}
+function validate(r){
+  const type=r.type;
+  const key=String(r.key??'').trim();
+  const qty=Number(r.qty);
+  const size=String(r.size??'').trim().toUpperCase();
+  if(!['SKU','EAN','Nazwa'].includes(type)||!key||key.length>400||!Number.isInteger(qty)||qty<1||qty>9999||(size&&!Object.hasOwn(sizeValue,size)))throw Error('Nieprawidłowa reguła (typ, klucz, liczba sztuk lub gabaryt).');
+  const name=typeof r.name==='string'?r.name.trim().slice(0,600):'';
+  const hint=typeof r.hint==='string'?r.hint.trim().slice(0,300):'';
+  return {type,key,qty,size,...(name?{name}:{}),...(hint?{hint}:{})};
+}
+$('rule').onsubmit=async e=>{
+  e.preventDefault();
+  try{
+    const existing=rules.find(x=>keyOf(x.type,x.key,x.qty)===editing);
+    const r=validate({...existing,type:$('type').value,key:$('key').value,qty:$('qty').value,size:$('size').value});
+    const id=keyOf(r.type,r.key,r.qty);
+    if(rules.some(x=>keyOf(x.type,x.key,x.qty)===id&&id!==editing))return status('Taka reguła już jest. Użyj przycisku Edytuj.');
+    await storage({rules:[...rules.filter(x=>keyOf(x.type,x.key,x.qty)!==editing),r]});
+    reset();status('Zapisano regułę.');
+  }catch(err){status(err.message);}
+};
+$('cancel').onclick=reset;
+$('filter').oninput=$('pending').onchange=()=>{page=0;render();};
+$('prev').onclick=()=>{page--;render();};$('next').onclick=()=>{page++;render();};
+$('enabled').onchange=async()=>{try{await storage({enabled:$('enabled').checked});}catch(err){status(err.message);}};
+$('export').onclick=()=>{
+  const url=URL.createObjectURL(new Blob([JSON.stringify(rules,null,2)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download='apilo-gabaryty.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+};
+function csv(raw){
+  const lines=raw.replace(/^\uFEFF/,'').trim().split(/\r?\n/);
+  const header=lines.shift()?.trim().toLowerCase();
+  const sep=header?.includes(';')?';':',';
+  if(header!==['typ','klucz','sztuki','gabaryt'].join(sep))throw Error('Nagłówek CSV: typ;klucz;sztuki;gabaryt');
+  return lines.filter(l=>l.trim()).map((line,i)=>{
+    const re=new RegExp('(?:^|'+sep+')(?:"((?:[^"]|"")*)"|([^'+sep+'"]*))','y');
+    const parts=[];
+    for(let p=0;p<=line.length;){
+      re.lastIndex=p;
+      const m=re.exec(line);
+      if(!m)throw Error('Nieprawidłowy CSV, wiersz '+(i+2));
+      parts.push(m[1]===undefined?m[2]:m[1].replace(/""/g,'"'));
+      if(re.lastIndex===line.length)break;
+      if(re.lastIndex<=p && p!==0)throw Error('Nieprawidłowy CSV');
+      if(re.lastIndex===0 && parts.length>1)throw Error('Nieprawidłowy CSV');
+      p=re.lastIndex;
+    }
+    if(parts.length!==4)throw Error('Oczekiwano czterech kolumn w wierszu '+(i+2));
+    return {type:parts[0].trim(),key:parts[1],qty:parts[2],size:parts[3]};
+  });
+}
+$('import').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  try {
+    if(file.size>2e6)throw Error('Plik jest za duży (limit 2 MB).');
+    const raw=await file.text();
+    const input=file.name.toLowerCase().endsWith('.csv')?csv(raw):JSON.parse(raw);
+    if(!Array.isArray(input)||!input.length)throw Error('Plik nie zawiera listy reguł.');
+    const incoming=input.map(validate);
+    const map=new Map(rules.map(r=>[keyOf(r.type,r.key,r.qty),r]));
+    for(const r of incoming){
+      const id=keyOf(r.type,r.key,r.qty), current=map.get(id);
+      map.set(id,{...current,...r,size:r.size||current?.size||''});
+    }
+    if(!confirm('Wczytać '+incoming.length+' reguł? Wpisy z pustym gabarytem nie nadpiszą ustawionych A/B/C.'))return;
+    await storage({rules:[...map.values()]});reset();status('Import zakończony.');
+  } catch(err){status(err.message);}
+};
+function load(){chrome.storage.local.get({rules:[],enabled:true}).then(d=>{rules=d.rules;$('enabled').checked=d.enabled;render();});}
+chrome.storage.onChanged.addListener((_,area)=>{if(area==='local')load();});load();

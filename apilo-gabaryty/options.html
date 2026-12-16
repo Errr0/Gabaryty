@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<title>Apilo: Gabaryty InPost</title>
+<link rel="stylesheet" href="options.css">
+<main>
+<h1>Gabaryty InPost</h1>
+<label class="toggle"><input id="enabled" type="checkbox"> Automatycznie zaznaczaj w Apilo</label>
+<p>Dodaj EAN, SKU albo dokładną nazwę z zamówienia. Możesz osobno ustawić gabaryt dla 1, 2 itd. sztuk danego produktu.</p>
+<form id="rule">
+  <label>Rozpoznaj po<select id="type"><option>EAN</option><option>SKU</option><option>Nazwa</option></select></label>
+  <label class="wide">EAN / SKU / nazwa<input id="key" maxlength="400" required></label>
+  <label>Sztuki<input id="qty" type="number" min="1" max="9999" value="1" required></label>
+  <label>Gabaryt<select id="size"><option value="">Do uzupełnienia</option><option>A</option><option>B</option><option>C</option></select></label>
+  <button type="submit" id="save">Dodaj</button>
+  <button type="button" id="cancel" hidden>Anuluj</button>
+</form>
+<p id="status" role="status"></p>
+<label class="find">Szukaj w liście<input id="filter" type="search" placeholder="EAN, SKU lub nazwa"></label>
+<label class="toggle"><input id="pending" type="checkbox"> Tylko bez gabarytu</label>
+<p id="count" aria-live="polite"></p>
+<table><thead><tr><th>Typ</th><th>EAN / SKU / nazwa</th><th>Sztuki</th><th>Gabaryt</th><th>Opcje</th></tr></thead><tbody id="rows"></tbody></table>
+<div class="pager"><button type="button" id="prev">Poprzednia</button><button type="button" id="next">Następna</button></div>
+<footer>
+<button type="button" id="export">Eksportuj JSON</button>
+<label class="import">Importuj JSON lub CSV<input id="import" type="file" accept=".json,.csv,text/csv,application/json"></label>
+</footer>
+<p class="hint">Nie tworzy etykiet. Kilka różnych pozycji, brak reguły lub kilka paczek: zostawia wybór bez zmian.</p>
+</main>
+<script src="rules.js"></script>
+<script src="options.js"></script>
+</html>

@@ -1,0 +1,5 @@
+:root{color-scheme:light dark;font:14px system-ui}body{margin:0;min-width:540px}main{max-width:950px;margin:auto;padding:16px}h1{font-size:23px;margin:0 0 12px}p{line-height:1.45}form,footer{display:flex;align-items:end;gap:8px;flex-wrap:wrap}label:not(.toggle){display:grid;gap:4px}.wide{flex:1;min-width:150px}input,select,button{font:inherit;border:1px solid #8791a1;border-radius:6px;padding:6px}input[type=number]{width:60px}input[type=checkbox]{accent-color:#4169c8}button{cursor:pointer}button[type=submit]{background:#244fae;color:white;border-color:#244fae}.find{max-width:350px}table{width:100%;border-collapse:collapse;margin:8px 0 16px}td,th{text-align:left;padding:7px;border-bottom:1px solid #8791a1;overflow-wrap:anywhere}td:last-child{white-space:nowrap}td button+button{margin-left:5px}.hint{opacity:.8}#status{min-height:1.2em}
+
+.pager{display:flex;gap:8px;margin-bottom:12px}
+td small{display:block;color:inherit;opacity:.76;white-space:normal}
+#count{margin:8px 0}
