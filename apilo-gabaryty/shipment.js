@@ -72,7 +72,7 @@
         autoClick.add(radio);
         try {radio.click();} finally {autoClick.delete(radio);}
       }
-      note(radio.checked ? 'wybrano '+choice.size : 'nie udało się zaznaczyć '+choice.size);
+      note(radio.checked ? 'wybrano '+choice.size+(choice.mixed?' · kilka pozycji, sprawdź wymiary gotowej paczki':'') : 'nie udało się zaznaczyć '+choice.size);
     }
   }
   document.addEventListener('change',e=>{

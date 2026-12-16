@@ -7,8 +7,12 @@ globalThis.ApiloRules = (() => {
   function pick(items, rules) {
     if (!items?.length || items.some(i => !Number.isSafeInteger(i.qty) || i.qty < 1))
       return {note:'Nie rozpoznano produktów lub ilości w zamówieniu'};
-    if (items.length !== 1) return {note:'Kilka pozycji – sprawdź ręcznie'};
-    const {sku,ean,name,qty}=items[0];
+    if (items.length === 1) return pickItem(items[0],rules);
+    if (items.some(item=>pickItem(item,rules).size==='C'))
+      return {size:'C',mixed:true};
+    return {note:'Kilka pozycji i brak reguły C – sprawdź ręcznie'};
+  }
+  function pickItem({sku,ean,name,qty},rules) {
     const identifiers={SKU:sku,EAN:ean,Nazwa:name};
     const exact=[], ranges=[];
     for(const r of rules){
@@ -24,13 +28,29 @@ globalThis.ApiloRules = (() => {
     const size=candidates[0];
     return size ? {size} : {note:'Brak reguły dla produktu i tej liczby sztuk'};
   }
+  const shippingName = value => norm(value).replace(/[®™]/g,'').trim()
+    .replace(/\s*\([a-z0-9]{1,5}\)\s*$/i,'').trim();
+  function knownShippingName(name) {
+    // Match a whole method name, never a keyword inside a product title.
+    const value=shippingName(name)
+      .replace(/(?:\s*[-–—]\s*|\s+)(?:za\s+)?(?:pobranie|pobraniem|cod)$/u,'')
+      .replace(/\s*\((?:pobranie|cod)\)$/u,'').trim();
+    return /^(?:(?:allegro\s+)?(?:paczkomat(?:y|owa|owy)?\s+inpost|inpost\s+paczkomat(?:y|owa|owy)?)|paczkomatowa\s+allegro|paczkomatowa\s+standardowa|allegro\s+paczkomat(?:y)?|(?:allegro\s+)?kurier\s+(?:inpost|dhl|dpd|ups|gls|fedex)|inpost\s+kurier|(?:allegro\s+)?orlen\s+paczka|allegro\s+one\s+(?:box|punkt|kurier)(?:\s+ups)?|allegro\s+(?:automat|odbiór\s+w\s+punkcie)\s+(?:dhl(?:\s+(?:box\s+24\/7|parcelshop))?|dpd(?:\s+pickup)?))$/u.test(value);
+  }
+  function isShippingRow(item,row,product,cols,deliveries) {
+    if(!product || item.sku || item.ean || item.qty!==1 || product.querySelector('a')) return false;
+    const imageIndex=cols.findIndex(c=>c==='');
+    if(imageIndex>=0 && row.cells[imageIndex]?.querySelector('img,a')) return false;
+    if(product.querySelector('img')) return false;
+    return deliveries.has(shippingName(item.name)) || knownShippingName(item.name);
+  }
   function parseOrder(html) {
     const t=document.createElement('template');
     t.innerHTML=html; // The template is never inserted into the page.
     const candidates=[];
     const deliveries=new Set(Array.from(t.content.querySelectorAll('.static-info .name'))
-      .filter(el=>/^dostawa\s*:?$/.test(norm(el.textContent)))
-      .map(el=>norm(el.parentElement.querySelector('.value')?.textContent)).filter(Boolean));
+      .filter(el=>/^(?:(?:metoda|sposób|rodzaj)\s+)?(?:dostaw[ay]|dostarczenia|wysyłk[ai])\s*:?$/u.test(norm(el.textContent)))
+      .map(el=>shippingName(el.parentElement.querySelector('.value')?.textContent)).filter(Boolean));
     for (const table of t.content.querySelectorAll('table')) {
       for (let i=0;i<table.rows.length;i++) {
         const hdr=table.rows[i];
@@ -58,7 +78,7 @@ globalThis.ApiloRules = (() => {
             ean:cleanCode(ean>=0 ? row.cells[ean].textContent : split[1]),
             name:(link||product)?.textContent.trim()||''};
           // Apilo includes the delivery as a separate line in this table.
-          if(combined>=0 && !item.sku && !item.ean && !product?.querySelector('a') && deliveries.has(norm(item.name))) continue;
+          if(isShippingRow(item,row,product,cols,deliveries)) continue;
           rows.push(item.sku||item.ean||item.name ? item : null);
         }
         candidates.push(rows);

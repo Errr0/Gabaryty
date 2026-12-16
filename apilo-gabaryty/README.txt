@@ -12,8 +12,8 @@ APILO: GABARYTY INPOST — Chrome / Edge
 Zwykle najwygodniej używać EAN, jeśli w kolumnie SKU/EAN pierwsza część
 to „-”. Możesz też użyć SKU lub dokładnej nazwy z kolumny „Nazwa”.
 
-Rozszerzenie dopasowuje gabaryt tylko przy jednej rozpoznanej pozycji i
-jednej paczce. W tabeli Apilo pomija osobny wiersz dostawy, jeśli może
+Rozszerzenie dopasowuje gabaryt dla jednej paczki. Przy kilku pozycjach
+może automatycznie zaznaczyć tylko C, jeśli choć jedna ma regułę C. W tabeli Apilo pomija osobny wiersz dostawy, jeśli może
 go jednoznacznie dopasować do metody dostawy. Gdy nie ma reguły, brakuje
 danych albo reguły są sprzeczne, pozostawia bieżący wybór bez zmian.
 Ręczny wybór ma pierwszeństwo do przeładowania strony. Samo odświeżenie
@@ -57,3 +57,16 @@ Stary JSON i CSV bez operatora działają jako „=”.
 JSON eksportuje operator w polu op. W CSV można dodać piątą kolumnę:
 typ;klucz;sztuki;gabaryt;operator
 EAN;5901234123457;2;C;>
+
+WIERSZE DOSTAWY (od wersji 0.4)
+Rozszerzenie pomija znane wiersze dostawy typu „Allegro Paczkomaty
+InPost” także wtedy, gdy opis transportu w szczegółach jest inny.
+Nie pomija pozycji z SKU/EAN, linkiem produktu ani miniaturą.
+Przy kilku pozycjach sprawdź wymiary gotowej paczki.
+
+ZAMÓWIENIA Z KILKOMA PRODUKTAMI (od wersji 0.5)
+Jeśli choć jedna pozycja jednoznacznie pasuje do C dla swojej liczby
+sztuk, formularz jednej paczki zaznaczy C nawet wtedy, gdy pozostałe
+pozycje pasują do A/B albo nie mają reguły. Jeśli żadna nie pasuje do C,
+rozszerzenie nie zmienia wyboru. Dla kilku paczek nie wybiera gabarytu.
+Wybór C nie potwierdza, że wszystkie produkty zmieszczą się razem.
