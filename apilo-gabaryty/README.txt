@@ -45,3 +45,15 @@ kartonu wysyłkowego.
 Jeśli masz już starsze rozszerzenie, zrób kopię JSON, zastąp pliki w jego
 dotychczasowym folderze i kliknij „Odśwież” w chrome://extensions.
 Użycie tego samego folderu zachowuje identyfikator rozszerzenia.
+
+PORÓWNANIA ILOŚCI (od wersji 0.3)
+= 2 stosuje regułę tylko dla dwóch sztuk, > 2 dla trzech lub więcej,
+a < 2 dla jednej. > 0 pasuje do każdej dodatniej liczby sztuk jednej
+pozycji; używaj tylko wtedy, gdy rzeczywiście można użyć tej reguły.
+Jeśli pasuje aktywna reguła „=”, ma pierwszeństwo nad „>” i „<”.
+Jeśli pasujące reguły o tym samym pierwszeństwie wskazują różne
+gabaryty, rozszerzenie niczego nie zaznacza.
+Stary JSON i CSV bez operatora działają jako „=”.
+JSON eksportuje operator w polu op. W CSV można dodać piątą kolumnę:
+typ;klucz;sztuki;gabaryt;operator
+EAN;5901234123457;2;C;>

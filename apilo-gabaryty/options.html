@@ -6,10 +6,11 @@
 <main>
 <h1>Gabaryty InPost</h1>
 <label class="toggle"><input id="enabled" type="checkbox"> Automatycznie zaznaczaj w Apilo</label>
-<p>Dodaj EAN, SKU albo dokładną nazwę z zamówienia. Możesz osobno ustawić gabaryt dla 1, 2 itd. sztuk danego produktu.</p>
+<p>Dodaj EAN, SKU albo dokładną nazwę z zamówienia. Ustaw liczbę sztuk z porównaniem &gt;, = albo &lt;.</p>
 <form id="rule">
   <label>Rozpoznaj po<select id="type"><option>EAN</option><option>SKU</option><option>Nazwa</option></select></label>
   <label class="wide">EAN / SKU / nazwa<input id="key" maxlength="400" required></label>
+  <label>Porównanie<select id="op" aria-label="Porównanie liczby sztuk"><option value="&gt;">&gt;</option><option value="=" selected>=</option><option value="&lt;">&lt;</option></select></label>
   <label>Sztuki<input id="qty" type="number" min="1" max="9999" value="1" required></label>
   <label>Gabaryt<select id="size"><option value="">Do uzupełnienia</option><option>A</option><option>B</option><option>C</option></select></label>
   <button type="submit" id="save">Dodaj</button>
@@ -25,7 +26,7 @@
 <button type="button" id="export">Eksportuj JSON</button>
 <label class="import">Importuj JSON lub CSV<input id="import" type="file" accept=".json,.csv,text/csv,application/json"></label>
 </footer>
-<p class="hint">Nie tworzy etykiet. Kilka różnych pozycji, brak reguły lub kilka paczek: zostawia wybór bez zmian.</p>
+<p class="hint">Nie tworzy etykiet. Kilka różnych pozycji, brak reguły kilka paczek lub sprzeczne reguły: zostawia wybór bez zmian. Dokładna reguła „=” ma pierwszeństwo.</p>
 </main>
 <script src="rules.js"></script>
 <script src="options.js"></script>

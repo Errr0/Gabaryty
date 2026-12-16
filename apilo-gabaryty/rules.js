@@ -2,17 +2,27 @@
 globalThis.ApiloRules = (() => {
   const sizeValue = Object.freeze({A:'small', B:'medium', C:'large'});
   const norm = s => String(s ?? '').normalize('NFC').trim().replace(/\s+/gu,' ').toLocaleLowerCase('pl');
-  const keyOf = (type,key,qty) => JSON.stringify([type,type==='SKU'?String(key??'').trim():norm(key),Number(qty)]);
+  const normalizeKey = (type,key) => type==='SKU' ? String(key??'').trim() : norm(key);
+  const keyOf = (type,key,qty,op='=') => JSON.stringify([type,normalizeKey(type,key),Number(qty),op]);
   function pick(items, rules) {
     if (!items?.length || items.some(i => !Number.isSafeInteger(i.qty) || i.qty < 1))
       return {note:'Nie rozpoznano produktów lub ilości w zamówieniu'};
     if (items.length !== 1) return {note:'Kilka pozycji – sprawdź ręcznie'};
     const {sku,ean,name,qty}=items[0];
-    const index=new Map(rules.map(r=>[keyOf(r.type,r.key,r.qty),r.size]));
-    const candidates=[sku && index.get(keyOf('SKU',sku,qty)),ean && index.get(keyOf('EAN',ean,qty)),name && index.get(keyOf('Nazwa',name,qty))].filter(Boolean);
+    const identifiers={SKU:sku,EAN:ean,Nazwa:name};
+    const exact=[], ranges=[];
+    for(const r of rules){
+      const product=identifiers[r.type];
+      if(!product || normalizeKey(r.type,product)!==normalizeKey(r.type,r.key) || !Object.hasOwn(sizeValue,r.size)) continue;
+      const limit=Number(r.qty), op=r.op??'=';
+      if(!Number.isSafeInteger(limit)||limit<0)continue;
+      if(op==='=' && qty===limit)exact.push(r.size);
+      else if((op==='>' && qty>limit)||(op==='<' && qty<limit))ranges.push(r.size);
+    }
+    const candidates=exact.length?exact:ranges;
     if(new Set(candidates).size>1) return {note:'Sprzeczne reguły – sprawdź ręcznie'};
     const size=candidates[0];
-    return Object.hasOwn(sizeValue,size) ? {size} : {note:'Brak reguły dla produktu i tej liczby sztuk'};
+    return size ? {size} : {note:'Brak reguły dla produktu i tej liczby sztuk'};
   }
   function parseOrder(html) {
     const t=document.createElement('template');

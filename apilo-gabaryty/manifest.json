@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Apilo: Gabaryty InPost",
   "description": "Dobiera gabaryt InPost na podstawie lokalnej listy produktów. Nie nadaje przesyłek.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "permissions": ["storage"],
   "options_ui": {"page":"options.html","open_in_tab":true},
   "action":{"default_title":"Lista gabarytów","default_popup":"options.html"},
