@@ -1,33 +1,72 @@
 <!doctype html>
 <html lang="pl">
-<meta charset="utf-8">
-<title>Apilo: Gabaryty InPost</title>
-<link rel="stylesheet" href="options.css">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gabaryty InPost · Apilo</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
 <main>
-<h1>Gabaryty InPost</h1>
-<label class="toggle"><input id="enabled" type="checkbox"> Automatycznie zaznaczaj w Apilo</label>
-<p>Dodaj EAN, SKU albo dokładną nazwę z zamówienia. Ustaw liczbę sztuk z porównaniem &gt;, = albo &lt;.</p>
-<form id="rule">
-  <label>Rozpoznaj po<select id="type"><option>EAN</option><option>SKU</option><option>Nazwa</option></select></label>
-  <label class="wide">EAN / SKU / nazwa<input id="key" maxlength="400" required></label>
-  <label>Porównanie<select id="op" aria-label="Porównanie liczby sztuk"><option value="&gt;">&gt;</option><option value="=" selected>=</option><option value="&lt;">&lt;</option></select></label>
-  <label>Sztuki<input id="qty" type="number" min="1" max="9999" value="1" required></label>
-  <label>Gabaryt<select id="size"><option value="">Do uzupełnienia</option><option>A</option><option>B</option><option>C</option></select></label>
-  <button type="submit" id="save">Dodaj</button>
-  <button type="button" id="cancel" hidden>Anuluj</button>
-</form>
-<p id="status" role="status"></p>
-<label class="find">Szukaj w liście<input id="filter" type="search" placeholder="EAN, SKU lub nazwa"></label>
-<label class="toggle"><input id="pending" type="checkbox"> Tylko bez gabarytu</label>
-<p id="count" aria-live="polite"></p>
-<table><thead><tr><th>Typ</th><th>EAN / SKU / nazwa</th><th>Sztuki</th><th>Gabaryt</th><th>Opcje</th></tr></thead><tbody id="rows"></tbody></table>
-<div class="pager"><button type="button" id="prev">Poprzednia</button><button type="button" id="next">Następna</button></div>
-<footer>
-<button type="button" id="export">Eksportuj JSON</button>
-<label class="import">Importuj JSON lub CSV<input id="import" type="file" accept=".json,.csv,text/csv,application/json"></label>
-</footer>
-<p class="hint">Nie tworzy etykiet. Przy kilku pozycjach wystarczy jedna z regułą C. Sprawdź wtedy wymiary całej paczki. Bez pasującej reguły, przy kilku paczkach lub konflikcie reguł jednej pozycji wybór może wymagać sprawdzenia ręcznego. Dokładna reguła „=” ma pierwszeństwo.</p>
+  <header class="top">
+    <h1>Gabaryty InPost</h1>
+    <label class="switch">
+      <input id="enabled" type="checkbox" role="switch">
+      <span class="track" aria-hidden="true"></span>
+      <span>Auto w Apilo</span>
+    </label>
+  </header>
+
+  <form id="rule">
+    <label>Typ<select id="type"><option>EAN</option><option>SKU</option><option>Nazwa</option></select></label>
+    <label class="key-field">Kod lub nazwa<input id="key" maxlength="400" required></label>
+    <div class="qty-field"><label for="qty">Sztuki</label>
+      <span class="qty-control">
+        <select id="op" aria-label="Porównanie liczby sztuk"><option value="&gt;">&gt;</option><option value="=" selected>=</option><option value="&lt;">&lt;</option></select>
+        <input id="qty" aria-label="Liczba sztuk" type="number" min="1" max="9999" value="1" required>
+      </span>
+    </div>
+    <label>Gabaryt<select id="size"><option value="">Brak</option><option>A</option><option>B</option><option>C</option></select></label>
+    <div class="form-actions">
+      <button type="submit" id="save">Dodaj</button>
+      <button type="button" class="quiet" id="cancel" hidden>Anuluj</button>
+    </div>
+  </form>
+  <p id="status" role="status"></p>
+
+  <section class="list" aria-label="Lista reguł">
+    <div class="toolbar">
+      <input id="filter" type="search" aria-label="Szukaj po kodzie lub nazwie" placeholder="Szukaj po kodzie lub nazwie">
+      <label class="pending"><input id="pending" type="checkbox"> Bez gabarytu</label>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Typ</th><th scope="col">Produkt</th><th scope="col" class="narrow">Sztuki</th><th scope="col" class="narrow">Gabaryt</th><th scope="col"><span class="sr-only">Opcje</span></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <footer class="table-footer">
+      <p id="count" aria-live="polite"></p>
+      <div class="pager">
+        <button type="button" id="prev" aria-label="Poprzednia strona">‹</button>
+        <button type="button" id="next" aria-label="Następna strona">›</button>
+      </div>
+    </footer>
+  </section>
+
+  <footer class="bottom">
+    <details class="help">
+      <summary>Jak działa?</summary>
+      <p><code>=</code> oznacza dokładną liczbę sztuk i ma pierwszeństwo przed <code>&lt;</code> i <code>&gt;</code>. Przy kilku pozycjach wystarczy jedna z regułą C. Sprawdź wtedy wymiary gotowej paczki. Rozszerzenie nie nadaje przesyłek.</p>
+    </details>
+    <div class="files">
+      <input id="import" type="file" accept=".json,.csv,text/csv,application/json" hidden>
+      <button type="button" class="quiet" id="import-button" title="Importuj JSON lub CSV">Importuj</button>
+      <button type="button" class="quiet" id="export" title="Eksportuj do JSON">Eksportuj</button>
+    </div>
+  </footer>
 </main>
 <script src="rules.js"></script>
 <script src="options.js"></script>
+</body>
 </html>

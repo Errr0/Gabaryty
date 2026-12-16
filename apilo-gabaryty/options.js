@@ -24,22 +24,28 @@ function render(){
     const {type,key,qty,size,name,hint,op='='}=entry;
     const tr=target.insertRow();
     tr.insertCell().textContent=type;
-    const item=tr.insertCell();item.textContent=key;
-    for(const text of [name&&name!==key?name:'',hint]){
-      if(text){const label=document.createElement('small');label.textContent=text;item.append(label);}
+    const item=tr.insertCell();item.className='product';
+    const title=document.createElement('span');title.className='product-name';title.textContent=name||key;item.append(title);
+    if(name&&name!==key){const code=document.createElement('small');code.className='product-code';code.textContent=key;item.append(code);}
+    if(hint){
+      const detail=document.createElement('details');detail.className='row-note';
+      const summary=document.createElement('summary');summary.textContent='Uwagi';
+      const body=document.createElement('p');body.textContent=hint;
+      detail.append(summary,body);item.append(detail);
     }
-    tr.insertCell().textContent=op+' '+qty;
-    tr.insertCell().textContent=size||'Do uzupełnienia';
+    const number=tr.insertCell();number.className='qty-value';number.textContent=op+' '+qty;
+    const letter=tr.insertCell();letter.className='size-value';letter.textContent=size||'—';
     const actions=tr.insertCell();
+    const buttonGroup=document.createElement('div');buttonGroup.className='row-actions';actions.append(buttonGroup);
     const id=keyOf(type,key,qty,op);
-    const edit=document.createElement('button');edit.textContent='Edytuj';
+    const edit=document.createElement('button');edit.textContent='Edytuj';edit.className='quiet';
     edit.onclick=()=>{editing=id;$('type').value=type;$('key').value=key;$('op').value=op;updateQtyMin();$('qty').value=qty;$('size').value=size;$('save').textContent='Zapisz';$('cancel').hidden=false;$('key').focus();};
-    const del=document.createElement('button');del.textContent='Usuń';
+    const del=document.createElement('button');del.textContent='Usuń';del.className='quiet delete';
     del.onclick=async()=>{if(!confirm('Usunąć regułę dla '+key+'?'))return;
       await storage({rules:rules.filter(r=>keyOf(r.type,r.key,r.qty,r.op)!==id)});if(editing===id)reset();status('Usunięto regułę.');};
-    actions.append(edit,del);
+    buttonGroup.append(edit,del);
   }
-  if(!target.rows.length){const td=target.insertRow().insertCell();td.colSpan=5;td.textContent='Brak pasujących reguł.';}
+  if(!target.rows.length){const td=target.insertRow().insertCell();td.colSpan=5;td.className='empty-state';td.textContent='Brak pasujących reguł.';}
 }
 function validate(r){
   const type=r.type;
@@ -95,6 +101,7 @@ function csv(raw){
     return {type:parts[0].trim(),key:parts[1],qty:parts[2],size:parts[3],op:withOp?parts[4]:undefined};
   });
 }
+$('import-button').onclick=()=>$('import').click();
 $('import').onchange=async e=>{
   const file=e.target.files[0];e.target.value='';if(!file)return;
   try {
