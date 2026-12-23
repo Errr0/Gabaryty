@@ -96,3 +96,5 @@ td.empty-state { text-align: center; color: var(--muted); padding-block: 21px; }
 .help { color: var(--muted); padding: 6px 0; font-size: 12px; }
 .help p { max-width: 490px; margin: 5px 8px 0 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.files { flex-wrap: wrap; justify-content: flex-end; }

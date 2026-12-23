@@ -77,6 +77,19 @@ $('export').onclick=()=>{
   const url=URL.createObjectURL(new Blob([JSON.stringify(rules,null,2)],{type:'application/json'}));
   const a=document.createElement('a');a.href=url;a.download='apilo-gabaryty.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
 };
+$('export-sellasist').onclick=()=>{
+  const result=ApiloSellasist.build(rules);
+  const omitted=[];
+  if(result.missing)omitted.push(result.missing+' EAN bez gabarytu dla 1 szt.');
+  if(result.conflicts)omitted.push(result.conflicts+' sprzecznych EAN');
+  if(result.invalid)omitted.push(result.invalid+' niepoprawnych kodów');
+  if(result.nonEAN)omitted.push(result.nonEAN+' reguł innych niż EAN');
+  const details=omitted.length?' Pominięto: '+omitted.join(', ')+'.':'';
+  if(!result.exported)return status('Brak EAN do eksportu Sellasist.'+details);
+  const url=URL.createObjectURL(new Blob([result.csv],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='sellasist-gabaryty.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  status('Sellasist: wyeksportowano '+result.exported+' EAN (1 szt.).'+details);
+};
 function csv(raw){
   const lines=raw.replace(/^\uFEFF/,'').trim().split(/\r?\n/);
   const header=lines.shift()?.trim().toLowerCase();

@@ -58,15 +58,18 @@
     <details class="help">
       <summary>Jak działa?</summary>
       <p><code>=</code> oznacza dokładną liczbę sztuk i ma pierwszeństwo przed <code>&lt;</code> i <code>&gt;</code>. Przy kilku pozycjach wystarczy jedna z regułą C. Sprawdź wtedy wymiary gotowej paczki. Rozszerzenie nie nadaje przesyłek.</p>
+      <p>Eksport Sellasist zapisuje w CSV tylko EAN z gabarytem dla 1 sztuki. Wymiary umowne: szerokość 8/19/41 cm, głębokość 38 cm, wysokość 64 cm. Nie są to pomiary produktów.</p>
     </details>
     <div class="files">
       <input id="import" type="file" accept=".json,.csv,text/csv,application/json" hidden>
       <button type="button" class="quiet" id="import-button" title="Importuj JSON lub CSV">Importuj</button>
       <button type="button" class="quiet" id="export" title="Eksportuj do JSON">Eksportuj</button>
+      <button type="button" class="quiet" id="export-sellasist" title="Eksportuj CSV dla opakowania jednostkowego (1 szt.)">Eksport Sellasist</button>
     </div>
   </footer>
 </main>
 <script src="rules.js"></script>
+<script src="sellasist.js"></script>
 <script src="options.js"></script>
 </body>
 </html>

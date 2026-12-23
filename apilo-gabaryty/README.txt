@@ -70,3 +70,20 @@ sztuk, formularz jednej paczki zaznaczy C nawet wtedy, gdy pozostałe
 pozycje pasują do A/B albo nie mają reguły. Jeśli żadna nie pasuje do C,
 rozszerzenie nie zmienia wyboru. Dla kilku paczek nie wybiera gabarytu.
 Wybór C nie potwierdza, że wszystkie produkty zmieszczą się razem.
+
+EKSPORT SELLASIST (od wersji 0.7)
+Przycisk „Eksport Sellasist” obok „Eksportuj” pobiera plik
+sellasist-gabaryty.csv: UTF-8 z BOM, średnik; EAN, Szerokość,
+Głębokość, Wysokość. Wymiary są w cm: A = 8;38;64, B = 19;38;64,
+C = 41;38;64. Głębokość odpowiada polu długości w Sellasist.
+Są to umowne znaczniki gabarytu, nie zmierzone wymiary produktu.
+Eksport dobiera regułę dla jednej sztuki z pierwszeństwem dokładnego
+„=” nad zakresami. Pomija sprzeczne albo nieuzupełnione EAN, niepoprawne
+kody i reguły SKU/Nazwa. Jeden wiersz na EAN; eksport dotyczy całej listy.
+Nie zmienia zapisanych reguł ani zwykłego eksportu JSON.
+W importerze dopasuj istniejące produkty po EAN i przypisz trzy kolumny
+wymiarów do opakowania jednostkowego (jeśli pola są dostępne).
+Nie twórz nowych produktów ani nie mapuj innych pól. Najpierw wykonaj
+kopię zapasową wymiarów i sprawdź jedną pozycję. Umowne wymiary mogą
+wpłynąć na inne integracje lub funkcje doboru kartonów, a reguły dla
+wielu sztuk nie przenoszą się do wymiarów jednostkowych.
